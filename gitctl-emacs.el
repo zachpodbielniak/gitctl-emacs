@@ -1326,23 +1326,22 @@ Returns t to prevent file write."
     (search-forward "Query: " nil t)))
 
 ;;;###autoload
-(defun gitctl-open (&optional view)
-  "Open a gitctl VIEW (repos, prs, issues, releases, etc.).
-Without VIEW, opens the repo list."
-  (interactive "sView (repos/prs/issues/releases/ci/labels/commits/notifications/webhooks/keys/browse): ")
-  (pcase (and view (string-trim view))
-    ((or "" "repos")     (gitctl-repos))
-    ((pred null)         (gitctl-repos))
-    ("browse"            (gitctl-browse))
-    ("prs"               (gitctl--open-subview 'gitctl-prs-mode
-                                               (lambda (buf repo) (gitctl--prs-fetch buf repo "open")) "prs"))
-    ("issues"            (gitctl--open-subview 'gitctl-issues-mode
-                                               (lambda (buf repo) (gitctl--issues-fetch buf repo "open")) "issues"))
-    ("releases"          (gitctl--open-subview 'gitctl-releases-mode #'gitctl--releases-fetch "releases"))
-    ("ci"                (gitctl--open-subview 'gitctl-ci-mode #'gitctl--ci-fetch "ci"))
-    ("notifications"     (gitctl-open-notifications))
-    ("keys"              (gitctl-open-keys))
-    (_                   (gitctl-repos))))
+(defun gitctl-open ()
+  "Open a gitctl view.  Reads subcommand from the Evil ex argument or defaults to repos."
+  (interactive)
+  (let ((view (string-trim (or (and (boundp 'evil-ex-argument) evil-ex-argument) ""))))
+    (pcase view
+      ((or "" "repos") (gitctl-repos))
+      ("browse"        (gitctl-browse))
+      ("prs"           (gitctl--open-subview 'gitctl-prs-mode
+                                             (lambda (buf repo) (gitctl--prs-fetch buf repo "open")) "prs"))
+      ("issues"        (gitctl--open-subview 'gitctl-issues-mode
+                                             (lambda (buf repo) (gitctl--issues-fetch buf repo "open")) "issues"))
+      ("releases"      (gitctl--open-subview 'gitctl-releases-mode #'gitctl--releases-fetch "releases"))
+      ("ci"            (gitctl--open-subview 'gitctl-ci-mode #'gitctl--ci-fetch "ci"))
+      ("notifications" (gitctl-open-notifications))
+      ("keys"          (gitctl-open-keys))
+      (_               (gitctl-repos)))))
 
 ;; ============================================================================
 ;; Evil Ex commands
