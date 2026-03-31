@@ -1331,7 +1331,8 @@ Returns t to prevent file write."
 Without VIEW, opens the repo list."
   (interactive "sView (repos/prs/issues/releases/ci/labels/commits/notifications/webhooks/keys/browse): ")
   (pcase (and view (string-trim view))
-    ((or "" "repos" nil) (gitctl-repos))
+    ((or "" "repos")     (gitctl-repos))
+    ((pred null)         (gitctl-repos))
     ("browse"            (gitctl-browse))
     ("prs"               (gitctl--open-subview 'gitctl-prs-mode
                                                (lambda (buf repo) (gitctl--prs-fetch buf repo "open")) "prs"))
