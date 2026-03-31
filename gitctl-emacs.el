@@ -104,6 +104,7 @@ ok is t on exit-code 0, nil otherwise.  output is trimmed stdout."
      :name "gitctl"
      :buffer out-buf
      :command cmd
+     :connection-type 'pipe
      :noquery t
      :sentinel
      (lambda (proc _event)
@@ -205,14 +206,15 @@ ok is t on exit-code 0, nil otherwise.  output is trimmed stdout."
                  (stars (or (alist-get 'stars_count repo)
                             (alist-get 'stargazers_count repo) 0))
                  (fork  (alist-get 'fork repo))
+                 (trunc-name (gitctl--trunc name gitctl-name-width))
                  (line-start (point)))
-            (insert (gitctl--trunc name gitctl-name-width)
+            (insert trunc-name
                     "  "
                     (gitctl--trunc desc gitctl-desc-width)
                     (format "  ★%d" stars)
                     (if fork " [fork]" "")
                     "\n")
-            (put-text-property line-start (+ line-start (length name))
+            (put-text-property line-start (+ line-start (length trunc-name))
                                'font-lock-face 'gitctl-header-face))))
       (set-buffer-modified-p nil)
       (goto-char (point-min))
